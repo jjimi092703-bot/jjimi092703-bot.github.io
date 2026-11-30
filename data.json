@@ -1,16 +1,16 @@
 {
-  "updatedAt": "11.30 (월) 17:20 기준",
+  "updatedAt": "11.30 (월) 17:32 기준",
   "liveLabel": "LIVE · 11.30",
   "hero": {
     "image": "assets/neukdori_office.jpg",
     "speaker": "늑돌이",
     "time": "오늘 브리핑",
-    "bubble": "아빈님, 오늘 겨울 잠옷 5건 신청까지 다 해뒀어요! 18시 스레드도 챙길게요 🐺"
+    "bubble": "블로그 4편 발행에 당첨건 주문, 관자 리뷰까지 다 끝내셨네요! 멋져요 아빈님 👏🐺"
   },
   "kpis": [
-    { "tone": "orange", "label": "스레드 쿠파스", "value": "10건", "sub": "오늘 발송" },
-    { "tone": "green", "label": "블로그 임시저장", "value": "5편+", "sub": "발행 대기" },
-    { "tone": "pink", "label": "체험단 당첨·신청", "value": "신청 13 / 당첨 3", "sub": "11월 누적", "small": true },
+    { "tone": "orange", "label": "스레드 쿠파스", "value": "10건", "sub": "오늘 순환중" },
+    { "tone": "green", "label": "오늘 블로그", "value": "4편 완료", "sub": "발행 클리어" },
+    { "tone": "pink", "label": "체험단 당첨·신청", "value": "신청 13 / 당첨 3", "sub": "주문 전부 완료", "small": true },
     { "tone": "amber", "label": "11월 총 혜택", "value": "82.9만", "sub": "현금 46.7만" }
   ],
   "cards": [
@@ -40,32 +40,32 @@
       "icon": "📝",
       "tint": "blue",
       "title": "네이버 블로그",
-      "sub": "임시저장 4편 완료 · 링크 삽입만 남음",
+      "sub": "오늘 4편 발행 완료!",
       "blocks": [
         {
           "type": "rows",
           "label": "리빙 블로그",
           "rows": [
-            { "title": "미닉스 더플렌더 MAX", "meta": "썸네일 · 본문 완료", "status": "wait", "statusText": "임시저장" },
-            { "title": "들꽃잠 팥 찜질팩", "meta": "썸네일 · 본문 완료", "status": "wait", "statusText": "임시저장" },
-            { "title": "스테나 가습기", "meta": "썸네일 · 본문 완료", "status": "wait", "statusText": "임시저장" }
+            { "title": "미닉스 더플렌더 MAX", "meta": "쇼핑커넥트", "status": "done", "statusText": "발행 완료" },
+            { "title": "들꽃잠 팥 찜질팩", "meta": "쇼핑커넥트", "status": "done", "statusText": "발행 완료" },
+            { "title": "스테나 가습기", "meta": "쇼핑커넥트", "status": "done", "statusText": "발행 완료" }
           ]
         },
         {
           "type": "rows",
           "label": "잡블로그",
           "rows": [
-            { "title": "울산 삼산 프레즐리 vs 그리뉴 머랭롤 비교", "meta": "데이트 기록", "status": "wait", "statusText": "임시저장" }
+            { "title": "울산 삼산 프레즐리 vs 그리뉴 머랭롤 비교", "meta": "데이트 기록", "status": "done", "statusText": "발행 완료" }
           ]
         },
-        { "type": "note", "text": "발행 전 링크 삽입 후 올리면 돼요. 작성 중 1편 더 진행중!" }
+        { "type": "note", "text": "오늘 올리려던 4편 모두 발행 완료! 고생하셨어요 🎉" }
       ]
     },
     {
       "icon": "🎁",
       "tint": "pink",
       "title": "체험단 현황",
-      "sub": "신규 신청 5건 · 당첨 3",
+      "sub": "신규 신청 5건 · 당첨건 주문 완료",
       "blocks": [
         {
           "type": "rows",
@@ -76,18 +76,18 @@
         },
         {
           "type": "rows",
-          "label": "당첨 · 구매 대기",
+          "label": "당첨 · 주문 완료 (리뷰 대기)",
           "rows": [
-            { "title": "디럭스킨 부스터", "meta": "~ 12/02", "status": "wait", "statusText": "구매 대기" },
-            { "title": "닥터그린 물티슈 3차", "meta": "~ 12/04", "status": "wait", "statusText": "구매 대기" },
-            { "title": "누들트리 생 칼국수", "meta": "구매 기한 확인", "status": "wait", "statusText": "구매 대기" }
+            { "title": "디럭스킨 부스터", "meta": "리뷰 ~ 12/11", "status": "done", "statusText": "주문 완료" },
+            { "title": "닥터그린 물티슈 3차", "meta": "리뷰 ~ 12/04", "status": "done", "statusText": "주문 완료" },
+            { "title": "누들트리 생 칼국수", "meta": "수령 후 리뷰", "status": "done", "statusText": "주문 완료" }
           ]
         },
         {
           "type": "rows",
-          "label": "마감 리뷰",
+          "label": "리뷰 현황",
           "rows": [
-            { "title": "쿠팡 관자살", "meta": "~ 11/30 · 오늘 마감", "status": "urgent", "statusText": "오늘" },
+            { "title": "쿠팡 관자살", "meta": "11/30 마감분", "status": "done", "statusText": "제출 완료" },
             { "title": "홋카이론 핫팩", "meta": "~ 12/10", "status": "soon", "statusText": "D-10" }
           ]
         }
