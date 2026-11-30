@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🐺 늑돌이 비서실</title>
+<meta name="description" content="아빈님의 AI 비서실 — 스레드·블로그·체험단·부업 수입을 한눈에 보는 오늘의 현황판">
+<meta name="theme-color" content="#F7F3EC">
+
+<!-- iOS 홈 화면 추가 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="늑돌이 비서실">
+<meta name="format-detection" content="telephone=no">
+
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-64.png">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="🐺 늑돌이 비서실">
+<meta property="og:description" content="아빈님의 오늘 현황판 — 스레드·블로그·체험단·부업 수입">
+<meta property="og:image" content="assets/og.jpg">
+
+<style>
+  :root{
+    --bg:#F7F3EC;
+    --card:#FFFFFF;
+    --ink:#2C2723;
+    --ink-soft:#5D544B;
+    --sub:#9B9184;
+    --line:#EFE7DA;
+    --line-soft:#F5EFE5;
+    --accent:#FF8A3D;
+    --accent-soft:#FFF0E4;
+    --green:#2FBF71;
+    --green-soft:#E9F8F0;
+    --blue:#6C8CD5;
+    --blue-soft:#EEF2FC;
+    --pink:#E3779B;
+    --pink-soft:#FDEEF3;
+    --amber:#D9922E;
+    --amber-soft:#FCF3E2;
+    --red:#E0614F;
+    --red-soft:#FCEDEA;
+    --radius:20px;
+    --shadow:0 1px 2px rgba(120,96,66,.05), 0 10px 30px -18px rgba(120,96,66,.35);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(120% 60% at 50% -10%, #FFFBF4 0%, rgba(255,251,244,0) 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+      "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+    line-height:1.5;
+    letter-spacing:-0.01em;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+    word-break:keep-all;
+  }
+
+  /* ── 헤더 ── */
+  .top{
+    position:sticky; top:0; z-index:30;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background:rgba(247,243,236,.82);
+    -webkit-backdrop-filter:saturate(180%) blur(14px);
+    backdrop-filter:saturate(180%) blur(14px);
+    border-bottom:1px solid rgba(239,231,218,.85);
+  }
+  .top-in{
+    max-width:880px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:8px;
+    font-size:17px; font-weight:800; letter-spacing:-0.03em;
+  }
+  .brand .logo{
+    width:30px; height:30px; border-radius:11px; overflow:hidden; flex:none;
+    box-shadow:0 2px 6px rgba(120,96,66,.18);
+  }
+  .brand .logo img{width:100%; height:100%; object-fit:cover; display:block}
+  .live{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 11px; border-radius:999px;
+    background:var(--green-soft); color:#1E9A5B;
+    font-size:11.5px; font-weight:800; letter-spacing:0.01em;
+    white-space:nowrap;
+  }
+  .live .dot{
+    width:7px; height:7px; border-radius:50%; background:var(--green);
+    box-shadow:0 0 0 0 rgba(47,191,113,.55);
+    animation:pulse 2.4s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(47,191,113,.5)}
+    70%{box-shadow:0 0 0 7px rgba(47,191,113,0)}
+    100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}
+  }
+
+  /* ── 레이아웃 ── */
+  .wrap{max-width:880px; margin:0 auto; padding:14px 16px 0}
+
+  /* ── 히어로 ── */
+  .hero{
+    position:relative; background:var(--card);
+    border-radius:24px; border:1px solid var(--line);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .hero-media{position:relative; background:#F1E9DC}
+  .hero-media img{
+    display:block; width:100%; aspect-ratio:4/3; object-fit:cover;
+    object-position:50% 34%;
+  }
+  .hero-media::after{
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(255,248,236,.10) 0%, rgba(70,50,30,.16) 100%);
+    pointer-events:none;
+  }
+  .hero-body{position:relative; padding:0 14px 16px; margin-top:-58px}
+  .bubble{
+    position:relative;
+    background:var(--card); border:1px solid var(--line);
+    border-radius:20px; padding:14px 16px 15px;
+    box-shadow:0 10px 26px -14px rgba(120,96,66,.45);
+  }
+  .bubble::after{
+    content:""; position:absolute; left:26px; bottom:-6px;
+    width:12px; height:12px; background:var(--card);
+    border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+    transform:rotate(45deg); border-radius:0 0 3px 0;
+  }
+  .bubble-top{
+    display:flex; align-items:center; gap:7px;
+    font-size:11.5px; font-weight:700; color:var(--sub); margin-bottom:6px;
+  }
+  .bubble-top .name{color:var(--accent); font-weight:800}
+  .bubble p{margin:0; font-size:15.5px; line-height:1.6; font-weight:600; color:var(--ink)}
+  .hero-foot{
+    display:flex; justify-content:flex-end; align-items:center; gap:6px;
+    margin-top:12px; padding:0 4px;
+    font-size:11.5px; color:var(--sub); font-weight:600;
+  }
+
+  /* ── KPI ── */
+  .kpis{
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:10px; margin-top:12px;
+  }
+  .kpi{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:13px 14px 14px; box-shadow:0 1px 2px rgba(120,96,66,.04);
+    position:relative; overflow:hidden;
+  }
+  .kpi::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:var(--tone, var(--accent)); opacity:.85;
+  }
+  .kpi .label{
+    display:flex; align-items:center; gap:5px;
+    font-size:11.5px; font-weight:700; color:var(--sub);
+  }
+  .kpi .label i{width:6px; height:6px; border-radius:2px; background:var(--tone, var(--accent)); display:inline-block}
+  .kpi .value{
+    margin-top:5px; font-size:22px; font-weight:800; letter-spacing:-0.035em; line-height:1.15;
+  }
+  .kpi .value.small{font-size:16.5px; letter-spacing:-0.03em}
+  .kpi .sub{margin-top:3px; font-size:11.5px; color:#A89E90; font-weight:600}
+
+  /* ── 카드 그리드 ── */
+  .section-title{
+    display:flex; align-items:baseline; gap:8px;
+    margin:22px 2px 10px;
+    font-size:13px; font-weight:800; color:#7A6E60; letter-spacing:-0.02em;
+  }
+  .section-title span{font-size:11.5px; font-weight:600; color:#B5AB9D}
+
+  .cards{display:grid; gap:12px; grid-template-columns:1fr}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 16px 14px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column;
+  }
+  .card-head{display:flex; align-items:center; gap:10px}
+  .card-icon{
+    width:36px; height:36px; flex:none; border-radius:13px;
+    display:grid; place-items:center; font-size:17px;
+    background:var(--tint, var(--accent-soft));
+  }
+  .card-title{font-size:15.5px; font-weight:800; letter-spacing:-0.03em; line-height:1.25}
+  .card-sub{margin-top:3px; font-size:11.5px; color:var(--sub); font-weight:600}
+
+  .block{margin-top:13px; padding-top:12px; border-top:1px dashed var(--line)}
+  .block:first-of-type{}
+  .block-label{
+    display:flex; align-items:center; gap:6px;
+    font-size:10.5px; font-weight:800; color:#B0A496; letter-spacing:0.04em;
+    margin-bottom:6px;
+  }
+  .block-label::after{content:""; flex:1; height:1px; background:var(--line-soft)}
+
+  /* 계정 칩 */
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:2px}
+  .chip{
+    font-size:11.5px; font-weight:700; color:#6E6357;
+    background:#F7F1E7; border:1px solid #F1E9DB;
+    padding:4px 9px; border-radius:999px;
+  }
+  .chip.on{background:var(--accent-soft); border-color:#FBDCC4; color:#BE5F26}
+
+  /* 리스트 */
+  .rows{list-style:none; margin:0; padding:0}
+  .row{
+    display:flex; align-items:flex-start; gap:10px;
+    padding:7px 0;
+  }
+  .row + .row{border-top:1px solid var(--line-soft)}
+  .row-main{flex:1; min-width:0}
+  .row-title{font-size:13.5px; font-weight:700; line-height:1.45; color:var(--ink)}
+  .row-meta{margin-top:2px; font-size:11.5px; color:#A0968A; font-weight:600}
+
+  .time{
+    flex:none; font-size:11px; font-weight:800; color:#8B7F70;
+    background:#F8F3EA; border-radius:8px; padding:3px 7px; min-width:46px; text-align:center;
+    margin-top:1px;
+  }
+
+  .pill{
+    flex:none; align-self:flex-start;
+    font-size:10.5px; font-weight:800; letter-spacing:-0.01em;
+    padding:4px 8px; border-radius:999px; white-space:nowrap; margin-top:1px;
+    background:#F3EEE5; color:#8E8376;
+  }
+  .pill.done{background:var(--green-soft); color:#1E9A5B}
+  .pill.soon{background:var(--amber-soft); color:#B87A17}
+  .pill.wait{background:var(--blue-soft); color:#4F6FB5}
+  .pill.urgent{background:var(--red-soft); color:#C74C39}
+
+  .note{
+    margin:10px 0 0; padding:9px 11px;
+    background:#FBF6EC; border-radius:12px;
+    font-size:11.5px; font-weight:600; color:#8F8375; line-height:1.5;
+  }
+
+  /* 금액 */
+  .money{display:flex; gap:10px; align-items:flex-end; justify-content:space-between}
+  .money-item .m-label{font-size:11px; font-weight:700; color:var(--sub)}
+  .money-item .m-value{font-size:19px; font-weight:800; letter-spacing:-0.03em; margin-top:2px}
+  .money-item.main .m-value{font-size:22px; color:#C46A21}
+  .money-item.right{text-align:right}
+  .bar{
+    margin-top:11px; height:8px; border-radius:999px; background:#F3EDE2; overflow:hidden;
+  }
+  .bar > i{
+    display:block; height:100%; border-radius:999px;
+    background:linear-gradient(90deg,#FFC08A,#FF8A3D);
+    width:0; transition:width .9s cubic-bezier(.22,.9,.3,1);
+  }
+  .bar-legend{
+    display:flex; justify-content:space-between; margin-top:6px;
+    font-size:10.5px; font-weight:700; color:#B0A496;
+  }
+
+  /* ── 푸터 ── */
+  .foot{margin:26px 4px 0; text-align:center}
+  .foot .note-line{font-size:11.5px; color:#A79C8E; font-weight:600; line-height:1.7}
+  .foot .owner{margin-top:6px; font-size:10.5px; color:#BFB5A7; font-weight:700; letter-spacing:0.02em}
+  .refresh{
+    margin-top:14px; display:inline-flex; align-items:center; gap:6px;
+    border:1px solid var(--line); background:var(--card); color:#7A6E60;
+    font:inherit; font-size:12px; font-weight:700;
+    padding:9px 15px; border-radius:999px; box-shadow:0 1px 2px rgba(120,96,66,.05);
+    cursor:pointer;
+  }
+  .refresh:active{transform:translateY(1px)}
+
+  @media (min-width:700px){
+    .wrap{padding-top:18px}
+    .kpis{grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px}
+    .cards{grid-template-columns:1fr 1fr; gap:14px; align-items:start}
+    .hero-media img{aspect-ratio:16/7}
+    .bubble p{font-size:16.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .live .dot{animation:none}
+    .bar > i{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="logo"><img src="assets/icon-180.png" alt="" width="30" height="30"></span>
+      <span id="brand-title">🐺 늑돌이 비서실</span>
+    </div>
+    <span class="live"><span class="dot"></span><span id="live-label">LIVE · 11.30</span></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-label="오늘의 브리핑">
+    <div class="hero-media">
+      <img id="hero-img" src="assets/neukdori_office.jpg" alt="늑돌이가 비서실 책상에서 일하는 모습" width="900" height="900">
+    </div>
+    <div class="hero-body">
+      <div class="bubble">
+        <div class="bubble-top"><span class="name" id="hero-speaker">늑돌이</span><span>·</span><span id="hero-time">오늘 브리핑</span></div>
+        <p id="hero-bubble">아빈님, 오늘 겨울 잠옷 5건 신청까지 다 해뒀어요! 18시 스레드도 챙길게요 🐺</p>
+      </div>
+      <div class="hero-foot"><span id="updated">11.30 (월) 17:20 기준</span></div>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="오늘 요약"></section>
+
+  <h2 class="section-title">채널별 현황 <span>· 탭하면 바로 볼 수 있어요</span></h2>
+  <section class="cards" id="cards" aria-label="채널별 현황"></section>
+
+  <footer class="foot">
+    <div class="note-line" id="foot-note">아이폰 사파리에서 공유 → 홈 화면에 추가하면 앱처럼 열려요 🐺</div>
+    <div class="owner" id="foot-owner">아빈님 전용 · 늑돌이 비서실</div>
+    <button class="refresh" id="refresh" type="button">🔄 새로고침</button>
+  </footer>
+</main>
+
+<!-- 오프라인/초기 로드용 fallback 데이터 (data.json 로드 실패 시 사용) -->
+<script id="fallback-data" type="application/json">{
+  "updatedAt": "11.30 (월) 17:20 기준",
+  "liveLabel": "LIVE · 11.30",
+  "hero": {
+    "image": "assets/neukdori_office.jpg",
+    "speaker": "늑돌이",
+    "time": "오늘 브리핑",
+    "bubble": "아빈님, 오늘 겨울 잠옷 5건 신청까지 다 해뒀어요! 18시 스레드도 챙길게요 🐺"
+  },
+  "kpis": [
+    { "tone": "orange", "label": "스레드 쿠파스", "value": "10건", "sub": "오늘 발송" },
+    { "tone": "green", "label": "블로그 임시저장", "value": "5편+", "sub": "발행 대기" },
+    { "tone": "pink", "label": "체험단 당첨·신청", "value": "신청 13 / 당첨 3", "sub": "11월 누적", "small": true },
+    { "tone": "amber", "label": "11월 총 혜택", "value": "82.9만", "sub": "현금 46.7만" }
+  ],
+  "cards": [
+    {
+      "icon": "🧵",
+      "tint": "orange",
+      "title": "스레드 쿠파스",
+      "sub": "7개 계정 순환 가동중 · 오늘 10건",
+      "blocks": [
+        {
+          "type": "chips",
+          "label": "오늘 가동 계정",
+          "items": ["멍멍", "토마토", "벌꿀", "아쿠", "잡도리", "야옹", "삐삐"]
+        },
+        {
+          "type": "rows",
+          "label": "발송 타임라인",
+          "rows": [
+            { "title": "벌꿀 · 무인양품 초콜릿", "time": "17:00", "status": "done", "statusText": "완료" },
+            { "title": "아쿠", "time": "18:00", "status": "soon", "statusText": "예정" }
+          ]
+        },
+        { "type": "note", "text": "오늘 몫 10건 중 나머지는 계정 순환으로 자동 발송돼요." }
+      ]
+    },
+    {
+      "icon": "📝",
+      "tint": "blue",
+      "title": "네이버 블로그",
+      "sub": "임시저장 4편 완료 · 링크 삽입만 남음",
+      "blocks": [
+        {
+          "type": "rows",
+          "label": "리빙 블로그",
+          "rows": [
+            { "title": "미닉스 더플렌더 MAX", "meta": "썸네일 · 본문 완료", "status": "wait", "statusText": "임시저장" },
+            { "title": "들꽃잠 팥 찜질팩", "meta": "썸네일 · 본문 완료", "status": "wait", "statusText": "임시저장" },
+            { "title": "스테나 가습기", "meta": "썸네일 · 본문 완료", "status": "wait", "statusText": "임시저장" }
+          ]
+        },
+        {
+          "type": "rows",
+          "label": "잡블로그",
+          "rows": [
+            { "title": "울산 삼산 프레즐리 vs 그리뉴 머랭롤 비교", "meta": "데이트 기록", "status": "wait", "statusText": "임시저장" }
+          ]
+        },
+        { "type": "note", "text": "발행 전 링크 삽입 후 올리면 돼요. 작성 중 1편 더 진행중!" }
+      ]
+    },
+    {
+      "icon": "🎁",
+      "tint": "pink",
+      "title": "체험단 현황",
+      "sub": "신규 신청 5건 · 당첨 3",
+      "blocks": [
+        {
+          "type": "rows",
+          "label": "오늘 신규 신청",
+          "rows": [
+            { "title": "스타일씨 겨울 잠옷 · 경량패딩 5건", "meta": "발표 12/02 · 12/05", "status": "done", "statusText": "신청 완료" }
+          ]
+        },
+        {
+          "type": "rows",
+          "label": "당첨 · 구매 대기",
+          "rows": [
+            { "title": "디럭스킨 부스터", "meta": "~ 12/02", "status": "wait", "statusText": "구매 대기" },
+            { "title": "닥터그린 물티슈 3차", "meta": "~ 12/04", "status": "wait", "statusText": "구매 대기" },
+            { "title": "누들트리 생 칼국수", "meta": "구매 기한 확인", "status": "wait", "statusText": "구매 대기" }
+          ]
+        },
+        {
+          "type": "rows",
+          "label": "마감 리뷰",
+          "rows": [
+            { "title": "쿠팡 관자살", "meta": "~ 11/30 · 오늘 마감", "status": "urgent", "statusText": "오늘" },
+            { "title": "홋카이론 핫팩", "meta": "~ 12/10", "status": "soon", "statusText": "D-10" }
+          ]
+        }
+      ]
+    },
+    {
+      "icon": "💰",
+      "tint": "amber",
+      "title": "부업 수입 & 일정",
+      "sub": "11월 누적 정산",
+      "blocks": [
+        {
+          "type": "money",
+          "cash": "467,188원",
+          "total": "829,183원",
+          "cashLabel": "순수 현금",
+          "extraLabel": "기타 혜택",
+          "extra": "361,995원",
+          "ratio": 467188,
+          "whole": 829183
+        },
+        {
+          "type": "rows",
+          "label": "내일 · 12/01 (화)",
+          "rows": [
+            { "title": "11월 수입 최종 마감", "time": "08:10", "status": "soon", "statusText": "예정" },
+            { "title": "쿠팡 체험단 오픈", "time": "16:00", "status": "soon", "statusText": "예정" },
+            { "title": "바디워시 당근거래", "time": "17:30", "status": "soon", "statusText": "예정" }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "note": "아이폰 사파리에서 공유 → 홈 화면에 추가하면 앱처럼 열려요 🐺",
+    "owner": "아빈님 전용 · 늑돌이 비서실"
+  }
+}</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var TINTS = {
+    orange: { bg: "var(--accent-soft)" },
+    green: { bg: "var(--green-soft)" },
+    blue: { bg: "var(--blue-soft)" },
+    pink: { bg: "var(--pink-soft)" },
+    amber: { bg: "var(--amber-soft)" }
+  };
+  var TONE = {
+    orange: "var(--accent)",
+    green: "var(--green)",
+    blue: "var(--blue)",
+    pink: "var(--pink)",
+    amber: "var(--amber)"
+  };
+
+  var el = {
+    brand: document.getElementById("brand-title"),
+    live: document.getElementById("live-label"),
+    heroImg: document.getElementById("hero-img"),
+    speaker: document.getElementById("hero-speaker"),
+    heroTime: document.getElementById("hero-time"),
+    bubble: document.getElementById("hero-bubble"),
+    updated: document.getElementById("updated"),
+    kpis: document.getElementById("kpis"),
+    cards: document.getElementById("cards"),
+    footNote: document.getElementById("foot-note"),
+    footOwner: document.getElementById("foot-owner")
+  };
+
+  function setText(node, value) {
+    if (value === undefined || value === null) return;
+    node.textContent = String(value);
+  }
+
+  function renderKpis(list) {
+    el.kpis.innerHTML = "";
+    (list || []).forEach(function (k) {
+      var box = document.createElement("div");
+      box.className = "kpi";
+      box.style.setProperty("--tone", TONE[k.tone] || TONE.orange);
+
+      var label = document.createElement("div");
+      label.className = "label";
+      var dot = document.createElement("i");
+      label.appendChild(dot);
+      label.appendChild(document.createTextNode(k.label || ""));
+
+      var value = document.createElement("div");
+      value.className = "value" + (k.small ? " small" : "");
+      value.textContent = k.value || "";
+
+      var sub = document.createElement("div");
+      sub.className = "sub";
+      sub.textContent = k.sub || "";
+
+      box.appendChild(label);
+      box.appendChild(value);
+      if (k.sub) box.appendChild(sub);
+      el.kpis.appendChild(box);
+    });
+  }
+
+  function rowEl(r) {
+    var li = document.createElement("li");
+    li.className = "row";
+
+    var main = document.createElement("div");
+    main.className = "row-main";
+
+    var title = document.createElement("div");
+    title.className = "row-title";
+    title.textContent = r.title || "";
+    main.appendChild(title);
+
+    if (r.meta) {
+      var meta = document.createElement("div");
+      meta.className = "row-meta";
+      meta.textContent = r.meta;
+      main.appendChild(meta);
+    }
+
+    // 시간/기한이 앞에 오는 경우(타임라인)는 time 배지로
+    if (r.time) {
+      var t = document.createElement("span");
+      t.className = "time";
+      t.textContent = r.time;
+      li.appendChild(t);
+    }
+
+    li.appendChild(main);
+
+    if (r.statusText) {
+      var pill = document.createElement("span");
+      pill.className = "pill" + (r.status ? " " + r.status : "");
+      pill.textContent = r.statusText;
+      li.appendChild(pill);
+    }
+    return li;
+  }
+
+  function blockEl(b) {
+    var wrap = document.createElement("div");
+    wrap.className = "block";
+
+    if (b.type === "chips") {
+      var lb = document.createElement("div");
+      lb.className = "block-label";
+      lb.textContent = b.label || "";
+      wrap.appendChild(lb);
+
+      var chips = document.createElement("div");
+      chips.className = "chips";
+      (b.items || []).forEach(function (name) {
+        var c = document.createElement("span");
+        c.className = "chip" + (b.highlight && b.highlight.indexOf(name) > -1 ? " on" : "");
+        c.textContent = name;
+        chips.appendChild(c);
+      });
+      wrap.appendChild(chips);
+      return wrap;
+    }
+
+    if (b.type === "rows") {
+      if (b.label) {
+        var l2 = document.createElement("div");
+        l2.className = "block-label";
+        l2.textContent = b.label;
+        wrap.appendChild(l2);
+      }
+      var ul = document.createElement("ul");
+      ul.className = "rows";
+      (b.rows || []).forEach(function (r) { ul.appendChild(rowEl(r)); });
+      wrap.appendChild(ul);
+      return wrap;
+    }
+
+    if (b.type === "note") {
+      var n = document.createElement("p");
+      n.className = "note";
+      n.textContent = b.text || "";
+      wrap.appendChild(n);
+      return wrap;
+    }
+
+    if (b.type === "money") {
+      var m = document.createElement("div");
+      m.className = "money";
+
+      var left = document.createElement("div");
+      left.className = "money-item main";
+      var ll = document.createElement("div");
+      ll.className = "m-label";
+      ll.textContent = b.cashLabel || "현금";
+      var lv = document.createElement("div");
+      lv.className = "m-value";
+      lv.textContent = b.cash || "";
+      left.appendChild(ll); left.appendChild(lv);
+
+      var right = document.createElement("div");
+      right.className = "money-item right";
+      var rl = document.createElement("div");
+      rl.className = "m-label";
+      rl.textContent = "총 혜택";
+      var rv = document.createElement("div");
+      rv.className = "m-value";
+      rv.textContent = b.total || "";
+      right.appendChild(rl); right.appendChild(rv);
+
+      m.appendChild(left); m.appendChild(right);
+      wrap.appendChild(m);
+
+      var bar = document.createElement("div");
+      bar.className = "bar";
+      var fill = document.createElement("i");
+      bar.appendChild(fill);
+      wrap.appendChild(bar);
+
+      var leg = document.createElement("div");
+      leg.className = "bar-legend";
+      var a = document.createElement("span");
+      a.textContent = (b.cashLabel || "현금") + " " + (b.cash || "");
+      var c = document.createElement("span");
+      c.textContent = (b.extraLabel || "기타") + " " + (b.extra || "");
+      leg.appendChild(a); leg.appendChild(c);
+      wrap.appendChild(leg);
+
+      var ratio = (b.whole && b.ratio) ? Math.max(0, Math.min(100, (b.ratio / b.whole) * 100)) : 60;
+      requestAnimationFrame(function () {
+        setTimeout(function () { fill.style.width = ratio.toFixed(1) + "%"; }, 120);
+      });
+      return wrap;
+    }
+
+    return wrap;
+  }
+
+  function renderCards(list) {
+    el.cards.innerHTML = "";
+    (list || []).forEach(function (c) {
+      var card = document.createElement("article");
+      card.className = "card";
+
+      var head = document.createElement("div");
+      head.className = "card-head";
+
+      var icon = document.createElement("div");
+      icon.className = "card-icon";
+      icon.style.setProperty("--tint", (TINTS[c.tint] || TINTS.orange).bg);
+      icon.textContent = c.icon || "📌";
+      head.appendChild(icon);
+
+      var titles = document.createElement("div");
+      var t = document.createElement("div");
+      t.className = "card-title";
+      t.textContent = c.title || "";
+      titles.appendChild(t);
+      if (c.sub) {
+        var s = document.createElement("div");
+        s.className = "card-sub";
+        s.textContent = c.sub;
+        titles.appendChild(s);
+      }
+      head.appendChild(titles);
+      card.appendChild(head);
+
+      (c.blocks || []).forEach(function (b) { card.appendChild(blockEl(b)); });
+      el.cards.appendChild(card);
+    });
+  }
+
+  function render(data) {
+    if (!data) return;
+    if (document.title.indexOf("늑돌이 비서실") === -1) document.title = "🐺 늑돌이 비서실";
+    setText(el.live, data.liveLabel);
+    if (data.hero) {
+      if (data.hero.image && el.heroImg.getAttribute("src") !== data.hero.image) {
+        el.heroImg.src = data.hero.image;
+      }
+      setText(el.speaker, data.hero.speaker);
+      setText(el.heroTime, data.hero.time);
+      setText(el.bubble, data.hero.bubble);
+    }
+    setText(el.updated, data.updatedAt ? data.updatedAt : "오늘 기준");
+    renderKpis(data.kpis);
+    renderCards(data.cards);
+    if (data.footer) {
+      setText(el.footNote, data.footer.note);
+      setText(el.footOwner, data.footer.owner);
+    }
+  }
+
+  function readFallback() {
+    try {
+      var node = document.getElementById("fallback-data");
+      return JSON.parse(node.textContent);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  var fallback = readFallback();
+  if (fallback) render(fallback);  // 즉시 그린 뒤 최신 data.json으로 교체
+
+  function load(quiet) {
+    return fetch("./data.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        render(data);
+        return data;
+      })
+      .catch(function (err) {
+        if (!fallback) {
+          el.cards.innerHTML = "";
+          var p = document.createElement("p");
+          p.className = "note";
+          p.textContent = "지금 정보를 불러오지 못했어요. 잠시 후 새로고침을 눌러 주세요.";
+          el.cards.appendChild(p);
+        }
+        console.warn("[늑돌이 비서실] data.json 로드 실패:", err);
+      });
+  }
+
+  document.getElementById("refresh").addEventListener("click", function () {
+    var btn = this;
+    btn.textContent = "불러오는 중…";
+    load(true).then(function () {
+      btn.textContent = "🔄 새로고침";
+    });
+  });
+
+  load(false);
+})();
+</script>
+</body>
+</html>
