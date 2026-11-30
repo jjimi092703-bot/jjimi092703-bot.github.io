@@ -1,15 +1,15 @@
 {
-  "updatedAt": "11.30 (월) 17:32 기준",
+  "updatedAt": "11.30 (월) 21:02 기준",
   "liveLabel": "LIVE · 11.30",
   "hero": {
     "image": "assets/neukdori_office.jpg",
     "speaker": "늑돌이",
-    "time": "오늘 브리핑",
-    "bubble": "블로그 4편 발행에 당첨건 주문, 관자 리뷰까지 다 끝내셨네요! 멋져요 아빈님 👏🐺"
+    "time": "밤 브리핑",
+    "bubble": "하츄핑 케이크 잡블로그 임시저장까지 끝냈어요! 오늘 5편 꽉 채우시네요 👏🐺"
   },
   "kpis": [
-    { "tone": "orange", "label": "스레드 쿠파스", "value": "10건", "sub": "오늘 순환중" },
-    { "tone": "green", "label": "오늘 블로그", "value": "4편 완료", "sub": "발행 클리어" },
+    { "tone": "orange", "label": "스레드 쿠파스", "value": "13건", "sub": "21시 순환중" },
+    { "tone": "green", "label": "오늘 블로그", "value": "4편+1", "sub": "4발행 · 1임시저장" },
     { "tone": "pink", "label": "체험단 당첨·신청", "value": "신청 13 / 당첨 3", "sub": "주문 전부 완료", "small": true },
     { "tone": "amber", "label": "11월 총 혜택", "value": "82.9만", "sub": "현금 46.7만" }
   ],
@@ -18,7 +18,7 @@
       "icon": "🧵",
       "tint": "orange",
       "title": "스레드 쿠파스",
-      "sub": "7개 계정 순환 가동중 · 오늘 10건",
+      "sub": "7개 계정 순환 가동중 · 21시 삐삐 예정",
       "blocks": [
         {
           "type": "chips",
@@ -29,18 +29,19 @@
           "type": "rows",
           "label": "발송 타임라인",
           "rows": [
-            { "title": "벌꿀 · 무인양품 초콜릿", "time": "17:00", "status": "done", "statusText": "완료" },
-            { "title": "아쿠", "time": "18:00", "status": "soon", "statusText": "예정" }
+            { "title": "잡도리 · 참소스", "time": "19:00", "status": "done", "statusText": "완료" },
+            { "title": "야옹 · 실장님 회초장", "time": "20:00", "status": "done", "statusText": "완료" },
+            { "title": "삐삐", "time": "21:00", "status": "soon", "statusText": "예정" }
           ]
         },
-        { "type": "note", "text": "오늘 몫 10건 중 나머지는 계정 순환으로 자동 발송돼요." }
+        { "type": "note", "text": "자정까지 매시간 본문 + 15분 뒤 댓글 링크가 자동 발송돼요." }
       ]
     },
     {
       "icon": "📝",
       "tint": "blue",
       "title": "네이버 블로그",
-      "sub": "오늘 4편 발행 완료!",
+      "sub": "4편 발행 완료 · 1편 임시저장",
       "blocks": [
         {
           "type": "rows",
@@ -55,10 +56,11 @@
           "type": "rows",
           "label": "잡블로그",
           "rows": [
-            { "title": "울산 삼산 프레즐리 vs 그리뉴 머랭롤 비교", "meta": "데이트 기록", "status": "done", "statusText": "발행 완료" }
+            { "title": "울산 삼산 프레즐리 vs 그리뉴 머랭롤 비교", "meta": "데이트 기록", "status": "done", "statusText": "발행 완료" },
+            { "title": "뚜레쥬르 하츄핑 케이크 솔직후기", "meta": "어그로 1번 제목", "status": "wait", "statusText": "임시저장" }
           ]
         },
-        { "type": "note", "text": "오늘 올리려던 4편 모두 발행 완료! 고생하셨어요 🎉" }
+        { "type": "note", "text": "임시저장함 맨 위 글 열어서 카테고리만 고르고 발행하면 끝! 🎉" }
       ]
     },
     {
