@@ -1,0 +1,8 @@
+# 평문 데이터 — 저장소에는 암호화된 *.enc.json 만 올립니다
+data.json
+drafts.json
+
+# 로컬 암호화 도구의 흔적/임시 파일
+__pycache__/
+*.pyc
+.DS_Store
