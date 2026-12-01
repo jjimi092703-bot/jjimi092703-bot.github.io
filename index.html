@@ -234,9 +234,15 @@
   .rows{list-style:none; margin:0; padding:0}
   .row{
     display:flex; align-items:flex-start; gap:10px;
-    padding:7px 0;
+    padding:7px 7px; margin:0 -7px; border-radius:12px;
+    transition:background .15s ease;
   }
   .row + .row{border-top:1px solid var(--line-soft)}
+  .row.tap{cursor:pointer}
+  .row.tap:active{background:#FBF6EC}
+  .row.tap:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  .row.is-done .row-title{color:#6F675E}
+  .row.is-done .row-meta{color:#B3A99B}
   .row-main{flex:1; min-width:0}
   .row-title{font-size:13.5px; font-weight:700; line-height:1.45; color:var(--ink)}
   .row-meta{margin-top:2px; font-size:11.5px; color:#A0968A; font-weight:600}
@@ -257,6 +263,13 @@
   .pill.soon{background:var(--amber-soft); color:#B87A17}
   .pill.wait{background:var(--blue-soft); color:#4F6FB5}
   .pill.urgent{background:var(--red-soft); color:#C74C39}
+  /* 누를 수 있는 항목 힌트 */
+  .row.tap .pill{border:1px dashed rgba(120,96,66,.35)}
+  .row.tap:hover .pill{border-color:rgba(120,96,66,.6)}
+  .tap-hint{
+    margin:-2px 2px 10px; font-size:11.5px; line-height:1.5;
+    color:#A99E8F; font-weight:600;
+  }
 
   .note{
     margin:10px 0 0; padding:9px 11px;
@@ -296,6 +309,20 @@
   }
   .refresh:active{transform:translateY(1px)}
 
+  /* 토스트 */
+  .toast{
+    position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom));
+    transform:translate(-50%, 14px);
+    background:rgba(44,39,35,.94); color:#FFF8EE;
+    font-size:12.5px; font-weight:800; letter-spacing:-0.01em;
+    padding:11px 16px; border-radius:999px;
+    box-shadow:0 12px 30px -12px rgba(0,0,0,.5);
+    opacity:0; pointer-events:none; z-index:60;
+    transition:opacity .2s ease, transform .2s ease;
+    max-width:calc(100% - 40px); text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%, 0)}
+
   @media (min-width:700px){
     .wrap{padding-top:18px}
     .kpis{grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px}
@@ -306,6 +333,8 @@
   @media (prefers-reduced-motion:reduce){
     .live .dot{animation:none}
     .bar > i{transition:none}
+    .toast{transition:none}
+    .row{transition:none}
   }
 </style>
 </head>
@@ -342,6 +371,7 @@
   <section class="kpis" id="kpis" aria-label="오늘 요약"></section>
 
   <h2 class="section-title">채널별 현황 <span>· 11.30 오늘 기준</span></h2>
+  <p class="tap-hint">점선 테두리 항목은 톡 누르면 내 기기에서 ‘완료 ✓’로 체크돼요 · 다시 누르면 원래대로, 날짜가 바뀌면 새로 시작해요</p>
   <section class="cards" id="cards" aria-label="채널별 현황"></section>
 
   <footer class="foot">
@@ -353,6 +383,8 @@
     </div>
   </footer>
 </main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- 오프라인/초기 로드용 fallback 데이터 (data.json 로드 실패 시 사용) -->
 <script id="fallback-data" type="application/json">{
@@ -550,7 +582,62 @@
     });
   }
 
+  /* ── 오늘 체크(완료 ✓) 저장소 ──
+     날짜 + 제목 키로 저장하고, 자정이 지나 날짜가 바뀌면 자동으로 새로 시작합니다. */
+  var CHECK_KEY = "neukdori.rowChecks.v1";
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function stampNow() {
+    var d = new Date();
+    return (d.getMonth() + 1) + "." + d.getDate() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function loadChecks() {
+    var fresh = { date: todayKey(), items: {} };
+    try {
+      var raw = JSON.parse(localStorage.getItem(CHECK_KEY) || "null");
+      if (raw && raw.items && raw.date === fresh.date) return raw;
+      try { localStorage.setItem(CHECK_KEY, JSON.stringify(fresh)); } catch (e2) {}
+      return fresh;
+    } catch (e) { return fresh; }
+  }
+  var checks = loadChecks();
+  function saveChecks() {
+    try { localStorage.setItem(CHECK_KEY, JSON.stringify(checks)); } catch (e) {}
+  }
+  function rowKey(r) { return String(r.title || "").trim(); }
+  function isChecked(r) { return !!(checks.items[rowKey(r)]); }
+
+  /* 토스트 */
+  var toastNode = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg) {
+    if (!toastNode) return;
+    toastNode.textContent = msg;
+    toastNode.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastNode.classList.remove("show"); }, 2100);
+  }
+
+  function paintRow(li, r, pill) {
+    var done = isChecked(r);
+    li.classList.toggle("is-done", done);
+    li.setAttribute("aria-pressed", done ? "true" : "false");
+    if (done) {
+      pill.className = "pill done";
+      pill.textContent = "완료 ✓";
+    } else {
+      pill.className = "pill" + (r.status ? " " + r.status : "");
+      pill.textContent = r.statusText || "";
+    }
+  }
+
   function rowEl(r) {
+    var key = rowKey(r);
+    var baseDone = r.status === "done";
     var li = document.createElement("li");
     li.className = "row";
 
@@ -579,12 +666,46 @@
 
     li.appendChild(main);
 
-    if (r.statusText) {
-      var pill = document.createElement("span");
-      pill.className = "pill" + (r.status ? " " + r.status : "");
-      pill.textContent = r.statusText;
-      li.appendChild(pill);
+    if (baseDone) {
+      // data.json에서 이미 완료인 항목은 그대로 완료 표시
+      li.classList.add("is-done");
+      var donePill = document.createElement("span");
+      donePill.className = "pill done";
+      donePill.textContent = (r.statusText || "완료").replace(/\s*✓$/, "") + " ✓";
+      li.appendChild(donePill);
+      return li;
     }
+
+    if (!key) {
+      if (r.statusText) {
+        var plain = document.createElement("span");
+        plain.className = "pill" + (r.status ? " " + r.status : "");
+        plain.textContent = r.statusText;
+        li.appendChild(plain);
+      }
+      return li;
+    }
+
+    // 아직 안 한 항목: 톡 누르면 내 기기에서 완료 ✓ 로 체크(다시 누르면 되돌림)
+    var pill = document.createElement("span");
+    li.appendChild(pill);
+    li.classList.add("tap");
+    li.setAttribute("role", "button");
+    li.setAttribute("tabindex", "0");
+    paintRow(li, r, pill);
+
+    function toggle() {
+      var now = isChecked(r);
+      if (now) delete checks.items[key];
+      else checks.items[key] = stampNow();
+      saveChecks();
+      paintRow(li, r, pill);
+      toast(now ? "원래 상태로 되돌렸어요" : "완료로 체크했어요 ✓ 오늘은 새로고침해도 유지돼요");
+    }
+    li.addEventListener("click", toggle);
+    li.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
     return li;
   }
 
