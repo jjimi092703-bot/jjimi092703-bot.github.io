@@ -65,7 +65,7 @@
   /* ── 헤더 ── */
   .top{
     position:sticky; top:0; z-index:30;
-    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 0;
     background:rgba(247,243,236,.82);
     -webkit-backdrop-filter:saturate(180%) blur(14px);
     backdrop-filter:saturate(180%) blur(14px);
@@ -101,6 +101,23 @@
     70%{box-shadow:0 0 0 7px rgba(47,191,113,0)}
     100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}
   }
+
+  /* ── 탭 ── */
+  .tabs{
+    max-width:880px; margin:9px auto -1px;
+    display:flex; gap:6px;
+  }
+  .tab{
+    flex:1 1 0; min-width:0;
+    display:flex; align-items:center; justify-content:center; gap:5px;
+    padding:10px 8px 11px;
+    text-decoration:none; color:#9A9083;
+    font-size:13px; font-weight:800; letter-spacing:-0.02em;
+    border-bottom:2.5px solid transparent;
+    white-space:nowrap;
+  }
+  .tab.on{color:var(--ink); border-bottom-color:var(--accent)}
+  .tab:active{opacity:.7}
 
   /* ── 레이아웃 ── */
   .wrap{max-width:880px; margin:0 auto; padding:14px 16px 0}
@@ -302,6 +319,10 @@
     </div>
     <span class="live"><span class="dot"></span><span id="live-label">LIVE · 11.30</span></span>
   </div>
+  <nav class="tabs" aria-label="비서실 메뉴">
+    <a class="tab on" href="index.html">📊 현황판</a>
+    <a class="tab" href="drafts.html">📝 원고 창고</a>
+  </nav>
 </header>
 
 <main class="wrap">
@@ -327,6 +348,9 @@
     <div class="note-line" id="foot-note">아이폰 사파리에서 공유 → 홈 화면에 추가하면 앱처럼 열려요 🐺</div>
     <div class="owner" id="foot-owner">아빈님 전용 · 늑돌이 비서실</div>
     <button class="refresh" id="refresh" type="button">🔄 새로고침</button>
+    <div style="margin-top:12px">
+      <a class="refresh" href="drafts.html" style="text-decoration:none">📝 원고 창고 열기</a>
+    </div>
   </footer>
 </main>
 
