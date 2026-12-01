@@ -145,6 +145,9 @@
   .fchip .n{font-weight:700; color:#B7AC9C; margin-left:3px}
   .fchip.on{background:var(--ink); border-color:var(--ink); color:#FFF8EE}
   .fchip.on .n{color:#D8CBB8}
+  .fchip.pending{border-style:dashed; border-color:#E2D6C5}
+  .fchip.pending.on{background:#1E9A5B; border-color:#1E9A5B; border-style:solid; color:#F2FCF6}
+  .fchip.pending.on .n{color:#BFEBD2}
 
   /* ── 원고 카드 ── */
   .drafts{display:grid; gap:14px; margin-top:12px}
@@ -152,7 +155,18 @@
     background:var(--card); border:1px solid var(--line); border-radius:22px;
     box-shadow:var(--shadow); padding:15px 15px 16px;
     scroll-margin-top:96px;
+    transition:border-color .18s ease, background .18s ease, box-shadow .18s ease;
   }
+  /* 발행 완료된 카드는 옅은 초록 테두리로 톤 다운 */
+  .draft.is-done{
+    border-color:#C9E9D8; background:#FCFEFC;
+    box-shadow:0 1px 2px rgba(47,191,113,.07), 0 10px 30px -20px rgba(47,191,113,.4);
+  }
+  .draft.is-done .d-title{color:#5F5850; font-size:17.5px}
+  .draft.is-done .thumb img{opacity:.78}
+  .draft.is-done .block{margin-top:12px; padding-top:11px}
+  .draft.is-done .pv{display:none}
+  .draft.is-done.show-pv .pv{display:block}
   .d-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
   .badges{display:flex; align-items:center; gap:5px; flex-wrap:wrap}
   .badge{
@@ -197,6 +211,14 @@
     background:var(--green) !important; border-color:var(--green) !important;
     color:#fff !important; box-shadow:0 6px 16px -10px rgba(47,191,113,.9);
   }
+  /* 발행 완료 토글 */
+  .btn.pub{
+    background:#F0FAF4; border-color:#C6E8D6; color:#1E9A5B;
+    padding:7px 11px; font-size:11.5px; border-radius:999px;
+    margin-left:auto;
+  }
+  .btn.pub.is-on{background:#F8F3EA; border-color:var(--line); color:#8E8376}
+  .btn.pub:active{transform:translateY(1px)}
   .title-row{display:flex; gap:8px; align-items:center; margin-top:9px}
   .title-row .btn{flex:none}
 
@@ -282,6 +304,9 @@
     border:1px dashed #E6DACA; background:#FCF9F3; color:#9A8F80;
     font-size:11.5px; font-weight:800; padding:8px; border-radius:11px; cursor:pointer;
   }
+  .toggle.sub{
+    background:#FCFEFC; border-color:#D6EADE; color:#6E9480;
+  }
 
   .actions{display:grid; gap:8px; margin-top:13px}
 
@@ -363,6 +388,7 @@
       <li><b>1</b><span>제목·본문·해시태그 버튼을 눌러 각각 복사해요.</span></li>
       <li><b>2</b><span>스마트에디터에 붙여넣기(Ctrl+V / 꾹 눌러 붙여넣기)만 하면 굵기·정렬·표까지 그대로 들어가요.</span></li>
       <li><b>3</b><span>[사진 1] 자리는 지우고 사진을 넣고, 인용구 줄은 눌러서 인용구 버튼만 한 번씩!</span></li>
+      <li><b>4</b><span>다 올린 글은 카드 위 <strong style="color:#1E9A5B">✅ 발행 완료</strong>를 눌러 주세요. 초록 배지로 바뀌며 발행 대기 목록에서 빠져요.</span></li>
     </ol>
     <p class="warn" id="notice">본문 복사 → 스마트에디터 붙여넣기(Ctrl+V) → 사진·인용구·링크 자리만 톡톡 넣어주세요. (공개 사이트이므로 발행 완료된 원고는 말씀 주시면 바로 비워드려요!)</p>
   </section>
@@ -388,12 +414,13 @@
   "use strict";
 
   var STORE_KEY = "neukdori.draftCopies.v1";
+  var PUB_KEY = "neukdori.draftPublished.v1";
   var BLOG_META = {
     my_mini_living: { label: "리빙블로그 my_mini_living", cls: "blog-living" },
     happy_jjimi: { label: "잡블로그 happy_jjimi", cls: "blog-happy" }
   };
 
-  var state = { drafts: [], filter: "all", copies: readStore() };
+  var state = { drafts: [], filter: "all", pendingOnly: false, copies: readStore(), published: readPubStore() };
 
   var el = {
     notices: document.getElementById("notice"),
@@ -437,6 +464,14 @@
   function writeStore() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state.copies)); } catch (e) {}
   }
+  function readPubStore() {
+    try { return JSON.parse(localStorage.getItem(PUB_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  function writePubStore() {
+    try { localStorage.setItem(PUB_KEY, JSON.stringify(state.published)); } catch (e) {}
+  }
+  function isDone(id) { return !!state.published[id]; }
   function stamp() {
     var d = new Date();
     return (d.getMonth() + 1) + "." + d.getDate() + " " +
@@ -677,18 +712,59 @@
     });
   }
 
+  /* ── 발행 완료 토글 ── */
+  function passes(d) {
+    if (state.filter !== "all" && d.blog !== state.filter) return false;
+    if (state.pendingOnly && isDone(d.id)) return false;
+    return true;
+  }
+  function pendingCount(blog) {
+    return state.drafts.filter(function (d) {
+      if (blog && blog !== "all" && d.blog !== blog) return false;
+      return !isDone(d.id);
+    }).length;
+  }
+  function updateCounts() {
+    el.counts.textContent = "대기 " + pendingCount() + " · 전체 " + state.drafts.length;
+  }
+  function togglePublished(id) {
+    var on = !isDone(id);
+    if (on) state.published[id] = stamp();
+    else delete state.published[id];
+    writePubStore();
+    updateCounts();
+    renderFilters();
+
+    var d = state.drafts.filter(function (x) { return x.id === id; })[0];
+    var old = document.getElementById("draft-" + id);
+    if (d && old && passes(d)) {
+      old.parentNode.replaceChild(draftCard(d), old);
+    } else {
+      renderDrafts();
+    }
+    toast(on ? "발행 완료로 표시했어요 ✓ 이제 발행 대기 목록에서 빠져요" : "발행 대기로 되돌렸어요");
+  }
+
   /* ── 카드 ── */
   function draftCard(draft) {
-    var card = h("article", "draft");
+    var done = isDone(draft.id);
+    var card = h("article", "draft" + (done ? " is-done" : ""));
     card.id = "draft-" + draft.id;
 
     var head = h("div", "d-head");
     var badges = h("div", "badges");
     var meta = BLOG_META[draft.blog] || { label: draft.blogLabel || "블로그", cls: "blog-happy" };
     badges.appendChild(h("span", "badge " + meta.cls, meta.label));
-    var st = h("span", "badge status " + (draft.statusTone || ""), draft.status || "작성중");
+    var st = h("span", "badge status " + (done ? "done" : (draft.statusTone || "")), done ? "발행 완료 ✓" : (draft.status || "작성중"));
     badges.appendChild(st);
     head.appendChild(badges);
+
+    var pubBtn = h("button", "btn pub" + (done ? " is-on" : ""), done ? "↩️ 발행 대기로 되돌리기" : "✅ 발행 완료");
+    pubBtn.type = "button";
+    pubBtn.setAttribute("aria-pressed", done ? "true" : "false");
+    pubBtn.addEventListener("click", function () { togglePublished(draft.id); });
+    head.appendChild(pubBtn);
+
     card.appendChild(head);
 
     var photos = (draft.body || []).filter(function (b) { return b.t === "photo"; }).length;
@@ -772,16 +848,26 @@
       if (n) nodes.push(n);
     });
     // 접힌 상태에서는 앞쪽 6블록만 보여 주고, 나머지는 펼칠 때 붙인다
+    // 발행 완료된 카드는 미리보기를 자동으로 접고, 열 때는 전체를 한 번에 보여 준다
     var LIMIT = 6;
-    nodes.slice(0, LIMIT).forEach(function (n) { pv.appendChild(n); });
+    var allAtOnce = done;
+    nodes.slice(0, allAtOnce ? nodes.length : LIMIT).forEach(function (n) { pv.appendChild(n); });
     var rest = h("div", "pv-rest");
-    nodes.slice(LIMIT).forEach(function (n) { rest.appendChild(n); });
+    if (!allAtOnce) nodes.slice(LIMIT).forEach(function (n) { rest.appendChild(n); });
     rest.hidden = true;
     pv.appendChild(rest);
     pvWrap.appendChild(pv);
     block2.appendChild(pvWrap);
 
-    if (nodes.length > LIMIT) {
+    if (allAtOnce) {
+      var pvToggle = h("button", "toggle sub", "본문 미리보기 보기 ▾");
+      pvToggle.type = "button";
+      pvToggle.addEventListener("click", function () {
+        var open = card.classList.toggle("show-pv");
+        pvToggle.textContent = open ? "본문 미리보기 접기 ▴" : "본문 미리보기 보기 ▾";
+      });
+      block2.appendChild(pvToggle);
+    } else if (nodes.length > LIMIT) {
       var toggle = h("button", "toggle", "본문 전체 펼치기 ▾");
       toggle.type = "button";
       toggle.addEventListener("click", function () {
@@ -821,16 +907,20 @@
   /* ── 필터 ── */
   function renderFilters() {
     var defs = [
-      { key: "all", label: "전체" },
-      { key: "my_mini_living", label: "리빙블로그" },
-      { key: "happy_jjimi", label: "잡블로그" }
+      { key: "all", label: "전체", emoji: "" },
+      { key: "my_mini_living", label: "리빙블로그", emoji: "🏠 " },
+      { key: "happy_jjimi", label: "잡블로그", emoji: "💗 " }
     ];
     el.filters.innerHTML = "";
     defs.forEach(function (d) {
-      var n = d.key === "all" ? state.drafts.length : state.drafts.filter(function (x) { return x.blog === d.key; }).length;
+      var n = state.drafts.filter(function (x) {
+        if (d.key !== "all" && x.blog !== d.key) return false;
+        if (state.pendingOnly && isDone(x.id)) return false;
+        return true;
+      }).length;
       var b = h("button", "fchip" + (state.filter === d.key ? " on" : ""));
       b.type = "button";
-      b.appendChild(document.createTextNode((d.key === "all" ? "" : (d.key === "happy_jjimi" ? "💗 " : "🏠 ")) + d.label));
+      b.appendChild(document.createTextNode(d.emoji + d.label));
       b.appendChild(h("span", "n", String(n)));
       b.addEventListener("click", function () {
         state.filter = d.key;
@@ -839,15 +929,28 @@
       });
       el.filters.appendChild(b);
     });
+
+    var p = h("button", "fchip pending" + (state.pendingOnly ? " on" : ""));
+    p.type = "button";
+    p.setAttribute("aria-pressed", state.pendingOnly ? "true" : "false");
+    p.appendChild(document.createTextNode("⏳ 발행 대기만"));
+    p.appendChild(h("span", "n", String(pendingCount(state.filter))));
+    p.addEventListener("click", function () {
+      state.pendingOnly = !state.pendingOnly;
+      renderFilters();
+      renderDrafts();
+      toast(state.pendingOnly ? "발행 대기 중인 원고만 모아봤어요 ⏳" : "전체 원고를 다시 보여드려요");
+    });
+    el.filters.appendChild(p);
   }
 
   function renderDrafts() {
     el.drafts.innerHTML = "";
-    var list = state.drafts.filter(function (d) {
-      return state.filter === "all" || d.blog === state.filter;
-    });
+    var list = state.drafts.filter(passes);
     if (!list.length) {
-      el.drafts.appendChild(h("div", "empty", "지금은 이 창고가 비어 있어요. 새 원고가 생기면 바로 채워 둘게요 🐺"));
+      el.drafts.appendChild(h("div", "empty", state.pendingOnly && state.drafts.length
+        ? "발행 대기 중인 원고가 없어요. 오늘 올릴 글은 다 올리셨네요! 🎉"
+        : "지금은 이 창고가 비어 있어요. 새 원고가 생기면 바로 채워 둘게요 🐺"));
       return;
     }
     list.forEach(function (d) { el.drafts.appendChild(draftCard(d)); });
@@ -857,7 +960,7 @@
   function render(data) {
     state.drafts = (data && data.drafts) || [];
     if (data && data.notice) el.notices.textContent = data.notice;
-    el.counts.textContent = "원고 " + state.drafts.length + "편";
+    updateCounts();
     document.title = "📝 원고 창고 · 늑돌이 비서실";
     renderFilters();
     renderDrafts();
@@ -904,7 +1007,8 @@
     window.__drafts = {
       bodyHtml: bodyHtml,
       bodyPlain: bodyPlain,
-      drafts: function () { return state.drafts; }
+      drafts: function () { return state.drafts; },
+      published: function () { return state.published; }
     };
   }
 
