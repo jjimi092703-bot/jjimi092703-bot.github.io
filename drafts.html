@@ -244,11 +244,9 @@
   /* 본문 미리보기 */
   .pv-wrap{position:relative}
   .pv{
-    max-height:258px; overflow:hidden;
-    -webkit-mask-image:linear-gradient(180deg,#000 74%,rgba(0,0,0,.05) 100%);
-    mask-image:linear-gradient(180deg,#000 74%,rgba(0,0,0,.05) 100%);
+    overflow:hidden;
   }
-  .pv-wrap.open .pv{max-height:none; -webkit-mask-image:none; mask-image:none}
+  .pv-rest[hidden]{display:none}
   .pv p{margin:0 0 9px; font-size:13px; line-height:1.85; color:#4A4238; font-weight:500}
   .pv p:last-child{margin-bottom:0}
   .pv p.center{text-align:center}
@@ -766,20 +764,31 @@
     block2.appendChild(h("div", "block-label", "본문 미리보기"));
     var pvWrap = h("div", "pv-wrap");
     var pv = h("div", "pv");
+    var nodes = [];
     (draft.body || []).forEach(function (b) {
       var n = previewNode(b);
-      if (n) pv.appendChild(n);
+      if (n) nodes.push(n);
     });
+    // 접힌 상태에서는 앞쪽 6블록만 보여 주고, 나머지는 펼칠 때 붙인다
+    var LIMIT = 6;
+    nodes.slice(0, LIMIT).forEach(function (n) { pv.appendChild(n); });
+    var rest = h("div", "pv-rest");
+    nodes.slice(LIMIT).forEach(function (n) { rest.appendChild(n); });
+    rest.hidden = true;
+    pv.appendChild(rest);
     pvWrap.appendChild(pv);
     block2.appendChild(pvWrap);
 
-    var toggle = h("button", "toggle", "본문 전체 펼치기 ▾");
-    toggle.type = "button";
-    toggle.addEventListener("click", function () {
-      var open = pvWrap.classList.toggle("open");
-      toggle.textContent = open ? "본문 접기 ▴" : "본문 전체 펼치기 ▾";
-    });
-    block2.appendChild(toggle);
+    if (nodes.length > LIMIT) {
+      var toggle = h("button", "toggle", "본문 전체 펼치기 ▾");
+      toggle.type = "button";
+      toggle.addEventListener("click", function () {
+        var open = pvWrap.classList.toggle("open");
+        rest.hidden = !open;
+        toggle.textContent = open ? "본문 접기 ▴" : "본문 전체 펼치기 ▾";
+      });
+      block2.appendChild(toggle);
+    }
 
     var actions = h("div", "actions");
     var bodyBtn = h("button", "btn primary wide", "📄 본문 복사 (서식 포함)");
