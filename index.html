@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🐺 늑돌이 비서실</title>
-<meta name="description" content="아빈님의 AI 비서실 — 스레드·블로그·체험단·부업 수입을 한눈에 보는 오늘의 현황판">
+<meta name="description" content="늑돌이 비서실">
 <meta name="theme-color" content="#F7F3EC">
 
 <!-- iOS 홈 화면 추가 -->
@@ -19,7 +19,7 @@
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="🐺 늑돌이 비서실">
-<meta property="og:description" content="아빈님의 오늘 현황판 — 스레드·블로그·체험단·부업 수입">
+<meta property="og:description" content="늑돌이 비서실">
 <meta property="og:image" content="assets/og.jpg">
 
 <style>
@@ -336,9 +336,82 @@
     .toast{transition:none}
     .row{transition:none}
   }
+
+  /* ── 잠금 화면 ── */
+  .top-right{display:flex; align-items:center; gap:6px}
+  .lockbtn{
+    flex:none; display:inline-flex; align-items:center; gap:4px;
+    border:1px solid var(--line); background:var(--card); color:#8E8376;
+    font:inherit; font-size:11px; font-weight:800; letter-spacing:-0.01em;
+    padding:6px 10px; border-radius:999px; cursor:pointer;
+  }
+  .lockbtn:active{transform:translateY(1px)}
+
+  .lock{
+    position:fixed; inset:0; z-index:90;
+    display:flex; align-items:center; justify-content:center;
+    padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(120% 60% at 50% 0%, #FFFBF4 0%, rgba(255,251,244,0) 65%),
+      var(--bg);
+  }
+  .lock-card{
+    width:100%; max-width:340px; text-align:center;
+    background:var(--card); border:1px solid var(--line); border-radius:26px;
+    box-shadow:0 18px 50px -26px rgba(120,96,66,.5);
+    padding:26px 20px 20px;
+  }
+  .lock-emoji{font-size:40px; line-height:1}
+  .lock-title{margin:12px 0 0; font-size:20px; font-weight:800; letter-spacing:-0.04em}
+  .lock-sub{margin:6px 0 0; font-size:12.5px; font-weight:600; color:var(--sub)}
+  .lock-form{margin-top:18px; display:flex; gap:8px}
+  .lock-input{
+    flex:1; min-width:0; font:inherit; font-size:19px; font-weight:800;
+    letter-spacing:0.14em; text-align:center; color:var(--ink);
+    background:#FBF7F0; border:1.5px solid var(--line); border-radius:14px;
+    padding:12px 10px; outline:none;
+  }
+  .lock-input::placeholder{color:#C8BDAD; letter-spacing:0.1em}
+  .lock-input:focus{border-color:#FFB173; background:#fff; box-shadow:0 0 0 3px rgba(255,138,61,.13)}
+  .lock-btn{
+    flex:none; font:inherit; font-size:14px; font-weight:800;
+    color:#FFF9F2; background:linear-gradient(135deg,#FFB073,#FF8A3D);
+    border:1px solid #F9873C; border-radius:14px; padding:0 18px; cursor:pointer;
+  }
+  .lock-btn:active{transform:translateY(1px)}
+  .lock-btn:disabled{opacity:.65}
+  .lock-msg{margin:12px 0 0; min-height:17px; font-size:12.5px; font-weight:700; color:var(--red)}
+  .lock-msg.tip{color:#A79C8E; font-weight:600}
+  .lock-card.shake{animation:shake .34s ease}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-7px)}
+    40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)}
+    80%{transform:translateX(3px)}
+  }
+  body.is-locked{overflow:hidden}
+  body.is-locked .top, body.is-locked .wrap, body.is-locked .foot, body.is-locked .toast{display:none}
+  body:not(.is-locked) .lock{display:none}
+  @media (prefers-reduced-motion:reduce){
+    .lock-card.shake{animation:none}
+  }
 </style>
 </head>
-<body>
+<body class="is-locked">
+
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="비서실 잠금">
+  <div class="lock-card">
+    <div class="lock-emoji">🔒</div>
+    <h1 class="lock-title">늑돌이 비서실</h1>
+    <p class="lock-sub">비밀번호를 입력해 주세요</p>
+    <form class="lock-form" id="lock-form" autocomplete="off">
+      <input class="lock-input" id="lock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="••••" aria-label="비밀번호" autocomplete="current-password" enterkeyhint="go">
+      <button class="lock-btn" id="lock-btn" type="submit">열기</button>
+    </form>
+    <p class="lock-msg" id="lock-msg" role="status" aria-live="polite"></p>
+  </div>
+</div>
 
 <header class="top">
   <div class="top-in">
@@ -346,7 +419,10 @@
       <span class="logo"><img src="assets/icon-180.png" alt="" width="30" height="30"></span>
       <span id="brand-title">🐺 늑돌이 비서실</span>
     </div>
-    <span class="live"><span class="dot"></span><span id="live-label">LIVE · 11.30</span></span>
+    <div class="top-right">
+      <span class="live"><span class="dot"></span><span id="live-label"></span></span>
+      <button class="lockbtn" type="button" data-lock>🔒 잠그기</button>
+    </div>
   </div>
   <nav class="tabs" aria-label="비서실 메뉴">
     <a class="tab on" href="index.html">📊 현황판</a>
@@ -362,21 +438,21 @@
     <div class="hero-body">
       <div class="bubble">
         <div class="bubble-top"><span class="name" id="hero-speaker">늑돌이</span><span>·</span><span id="hero-time">오늘 브리핑</span></div>
-        <p id="hero-bubble">아빈님, 오늘 겨울 잠옷 5건 신청까지 다 해뒀어요! 18시 스레드도 챙길게요 🐺</p>
+        <p id="hero-bubble"></p>
       </div>
-      <div class="hero-foot"><span id="updated">11.30 (월) 17:20 기준</span></div>
+      <div class="hero-foot"><span id="updated"></span></div>
     </div>
   </section>
 
   <section class="kpis" id="kpis" aria-label="오늘 요약"></section>
 
-  <h2 class="section-title">채널별 현황 <span>· 11.30 오늘 기준</span></h2>
+  <h2 class="section-title">채널별 현황 <span id="section-date"></span></h2>
   <p class="tap-hint">점선 테두리 항목은 톡 누르면 내 기기에서 ‘완료 ✓’로 체크돼요 · 다시 누르면 원래대로, 날짜가 바뀌면 새로 시작해요</p>
   <section class="cards" id="cards" aria-label="채널별 현황"></section>
 
   <footer class="foot">
     <div class="note-line" id="foot-note">아이폰 사파리에서 공유 → 홈 화면에 추가하면 앱처럼 열려요 🐺</div>
-    <div class="owner" id="foot-owner">아빈님 전용 · 늑돌이 비서실</div>
+    <div class="owner" id="foot-owner"></div>
     <button class="refresh" id="refresh" type="button">🔄 새로고침</button>
     <div style="margin-top:12px">
       <a class="refresh" href="drafts.html" style="text-decoration:none">📝 원고 창고 열기</a>
@@ -386,136 +462,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- 오프라인/초기 로드용 fallback 데이터 (data.json 로드 실패 시 사용) -->
-<script id="fallback-data" type="application/json">{
-  "updatedAt": "11.30 (월) 17:20 기준",
-  "liveLabel": "LIVE · 11.30",
-  "hero": {
-    "image": "assets/neukdori_office.jpg",
-    "speaker": "늑돌이",
-    "time": "오늘 브리핑",
-    "bubble": "아빈님, 오늘 겨울 잠옷 5건 신청까지 다 해뒀어요! 18시 스레드도 챙길게요 🐺"
-  },
-  "kpis": [
-    { "tone": "orange", "label": "스레드 쿠파스", "value": "10건", "sub": "오늘 발송" },
-    { "tone": "green", "label": "블로그 임시저장", "value": "5편+", "sub": "발행 대기" },
-    { "tone": "pink", "label": "체험단 당첨·신청", "value": "신청 13 / 당첨 3", "sub": "11월 누적", "small": true },
-    { "tone": "amber", "label": "11월 총 혜택", "value": "82.9만", "sub": "현금 46.7만" }
-  ],
-  "cards": [
-    {
-      "icon": "🧵",
-      "tint": "orange",
-      "title": "스레드 쿠파스",
-      "sub": "7개 계정 순환 가동중 · 오늘 10건",
-      "blocks": [
-        {
-          "type": "chips",
-          "label": "오늘 가동 계정",
-          "items": ["멍멍", "토마토", "벌꿀", "아쿠", "잡도리", "야옹", "삐삐"]
-        },
-        {
-          "type": "rows",
-          "label": "발송 타임라인",
-          "rows": [
-            { "title": "벌꿀 · 무인양품 초콜릿", "time": "17:00", "status": "done", "statusText": "완료" },
-            { "title": "아쿠", "time": "18:00", "status": "soon", "statusText": "예정" }
-          ]
-        },
-        { "type": "note", "text": "오늘 몫 10건 중 나머지는 계정 순환으로 자동 발송돼요." }
-      ]
-    },
-    {
-      "icon": "📝",
-      "tint": "blue",
-      "title": "네이버 블로그",
-      "sub": "임시저장 4편 완료 · 링크 삽입만 남음",
-      "blocks": [
-        {
-          "type": "rows",
-          "label": "리빙 블로그",
-          "rows": [
-            { "title": "미닉스 더플렌더 MAX", "meta": "썸네일 · 본문 완료", "status": "wait", "statusText": "임시저장" },
-            { "title": "들꽃잠 팥 찜질팩", "meta": "썸네일 · 본문 완료", "status": "wait", "statusText": "임시저장" },
-            { "title": "스테나 가습기", "meta": "썸네일 · 본문 완료", "status": "wait", "statusText": "임시저장" }
-          ]
-        },
-        {
-          "type": "rows",
-          "label": "잡블로그",
-          "rows": [
-            { "title": "울산 삼산 프레즐리 vs 그리뉴 머랭롤 비교", "meta": "데이트 기록", "status": "wait", "statusText": "임시저장" }
-          ]
-        },
-        { "type": "note", "text": "발행 전 링크 삽입 후 올리면 돼요. 작성 중 1편 더 진행중!" }
-      ]
-    },
-    {
-      "icon": "🎁",
-      "tint": "pink",
-      "title": "체험단 현황",
-      "sub": "신규 신청 5건 · 당첨 3",
-      "blocks": [
-        {
-          "type": "rows",
-          "label": "오늘 신규 신청",
-          "rows": [
-            { "title": "스타일씨 겨울 잠옷 · 경량패딩 5건", "meta": "발표 12/02 · 12/05", "status": "done", "statusText": "신청 완료" }
-          ]
-        },
-        {
-          "type": "rows",
-          "label": "당첨 · 구매 대기",
-          "rows": [
-            { "title": "디럭스킨 부스터", "meta": "~ 12/02", "status": "wait", "statusText": "구매 대기" },
-            { "title": "닥터그린 물티슈 3차", "meta": "~ 12/04", "status": "wait", "statusText": "구매 대기" },
-            { "title": "누들트리 생 칼국수", "meta": "구매 기한 확인", "status": "wait", "statusText": "구매 대기" }
-          ]
-        },
-        {
-          "type": "rows",
-          "label": "마감 리뷰",
-          "rows": [
-            { "title": "쿠팡 관자살", "meta": "~ 11/30 · 오늘 마감", "status": "urgent", "statusText": "오늘" },
-            { "title": "홋카이론 핫팩", "meta": "~ 12/10", "status": "soon", "statusText": "D-10" }
-          ]
-        }
-      ]
-    },
-    {
-      "icon": "💰",
-      "tint": "amber",
-      "title": "부업 수입 & 일정",
-      "sub": "11월 누적 정산",
-      "blocks": [
-        {
-          "type": "money",
-          "cash": "467,188원",
-          "total": "829,183원",
-          "cashLabel": "순수 현금",
-          "extraLabel": "기타 혜택",
-          "extra": "361,995원",
-          "ratio": 467188,
-          "whole": 829183
-        },
-        {
-          "type": "rows",
-          "label": "내일 · 12/01 (화)",
-          "rows": [
-            { "title": "11월 수입 최종 마감", "time": "08:10", "status": "soon", "statusText": "예정" },
-            { "title": "쿠팡 체험단 오픈", "time": "16:00", "status": "soon", "statusText": "예정" },
-            { "title": "바디워시 당근거래", "time": "17:30", "status": "soon", "statusText": "예정" }
-          ]
-        }
-      ]
-    }
-  ],
-  "footer": {
-    "note": "아이폰 사파리에서 공유 → 홈 화면에 추가하면 앱처럼 열려요 🐺",
-    "owner": "아빈님 전용 · 늑돌이 비서실"
-  }
-}</script>
-
+<script src="lock.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -545,6 +492,7 @@
     updated: document.getElementById("updated"),
     kpis: document.getElementById("kpis"),
     cards: document.getElementById("cards"),
+    sectionDate: document.getElementById("section-date"),
     footNote: document.getElementById("foot-note"),
     footOwner: document.getElementById("foot-owner")
   };
@@ -852,6 +800,7 @@
       setText(el.bubble, data.hero.bubble);
     }
     setText(el.updated, data.updatedAt ? data.updatedAt : "오늘 기준");
+    if (el.sectionDate) el.sectionDate.textContent = data.updatedAt ? "· " + data.updatedAt : "";
     renderKpis(data.kpis);
     renderCards(data.cards);
     if (data.footer) {
@@ -860,49 +809,28 @@
     }
   }
 
-  function readFallback() {
-    try {
-      var node = document.getElementById("fallback-data");
-      return JSON.parse(node.textContent);
-    } catch (e) {
-      return null;
-    }
+  /* ── 잠금 · 복호화 ──
+     data.enc.json(PBKDF2-SHA256 + AES-256-GCM)을 비밀번호로 풀어서 그립니다.
+     비밀번호는 이 브라우저에 저장되어, 다시 열거나 원고 창고로 옴길 때 묻지 않아요. */
+  function clearView() {
+    el.kpis.innerHTML = "";
+    el.cards.innerHTML = "";
   }
 
-  var fallback = readFallback();
-  if (fallback) render(fallback);  // 즉시 그린 뒤 최신 data.json으로 교체
-
-  function load(quiet) {
-    return fetch("./data.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        render(data);
-        return data;
-      })
-      .catch(function (err) {
-        if (!fallback) {
-          el.cards.innerHTML = "";
-          var p = document.createElement("p");
-          p.className = "note";
-          p.textContent = "지금 정보를 불러오지 못했어요. 잠시 후 새로고침을 눌러 주세요.";
-          el.cards.appendChild(p);
-        }
-        console.warn("[늑돌이 비서실] data.json 로드 실패:", err);
-      });
-  }
+  var office = Office.mount({
+    url: "./data.enc.json",
+    onData: render,
+    onLock: clearView
+  });
 
   document.getElementById("refresh").addEventListener("click", function () {
     var btn = this;
     btn.textContent = "불러오는 중…";
-    load(true).then(function () {
+    office.reload().then(function (ok) {
       btn.textContent = "🔄 새로고침";
+      toast(ok ? "최신 현황으로 새로고침했어요 ✓" : "불러오지 못했어요. 잠시 후 다시 놀러 주세요.");
     });
   });
-
-  load(false);
 })();
 </script>
 </body>
