@@ -128,7 +128,7 @@
       function showLock(text, tone) {
         document.body.classList.add("is-locked");
         if (input) input.value = "";
-        say(text || "비밀번호를 입력해 주세요", tone || "tip");
+        say(text, tone || "tip");
         focusSoon();
       }
 
@@ -209,7 +209,7 @@
       /* 부팅: 저장된 비밀번호가 있으면 묻지 않고 바로 복호화 */
       var stored = Office.getPass();
       if (stored) attempt(stored, true);
-      else showLock("비밀번호를 입력해 주세요", "tip");
+      else showLock("", "tip");
 
       return api;
     }

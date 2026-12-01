@@ -373,6 +373,12 @@
     padding:6px 10px; border-radius:999px; cursor:pointer;
   }
   .lockbtn:active{transform:translateY(1px)}
+  @media (max-width:430px){
+    .brand{font-size:15.5px; white-space:nowrap}
+    .count{font-size:10.5px; padding:5px 9px}
+    .lockbtn{padding:6px 8px; font-size:10.5px}
+    .top-right{gap:5px}
+  }
 
   .lock{
     position:fixed; inset:0; z-index:90;
@@ -485,7 +491,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="lock.js?v=1"></script>
+<script src="lock.js?v=2"></script>
 <script>
 (function () {
   "use strict";
