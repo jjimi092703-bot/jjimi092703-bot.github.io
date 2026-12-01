@@ -14,11 +14,11 @@ drafts.json -> drafts.enc.json
 비밀번호는 파일에 적지 않습니다 — 실행할 때 인자/환경변수/입력으로 받습니다.
 
 사용법
-  python3 encrypt.py 0303              # 비밀번호를 인자로
-  OFFICE_PASS=0303 python3 encrypt.py  # 환경변수로
-  python3 encrypt.py                   # 실행하면 비밀번호를 물어봅니다
-  python3 encrypt.py 0303 --iterations 400000
-  python3 encrypt.py 0303 --check      # 암호화 후 바로 복호화해 검증
+  python3 encrypt.py '<비밀번호>'              # 비밀번호를 인자로
+  OFFICE_PASS='<비밀번호>' python3 encrypt.py   # 환경변수로
+  python3 encrypt.py                          # 실행하면 비밀번호를 물어봅니다
+  python3 encrypt.py '<비밀번호>' --iterations 400000
+  python3 encrypt.py '<비밀번호>' --check        # 암호화 후 바로 복호화해 검증
 """
 
 from __future__ import annotations
