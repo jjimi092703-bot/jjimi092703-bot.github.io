@@ -240,6 +240,7 @@
     -webkit-box-orient:vertical;
   }
   .thumb-side .btn{margin-top:8px; width:100%}
+  .thumb-hint{margin-top:7px; font-size:10.5px; font-weight:600; color:#B5A99A; line-height:1.5}
 
   /* 본문 미리보기 */
   .pv-wrap{position:relative}
@@ -755,6 +756,7 @@
       saveA.setAttribute("download", draft.thumbName || "thumbnail.jpg");
       saveA.textContent = "⬇️ 썸네일 저장";
       side.appendChild(saveA);
+      side.appendChild(h("div", "thumb-hint", "아이폰은 썸네일을 길게 눌러 '사진에 저장'도 할 수 있어요"));
       row.appendChild(side);
       block1.appendChild(row);
       card.appendChild(block1);
